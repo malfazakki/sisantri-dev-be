@@ -1,14 +1,24 @@
-import express, { Request, Response } from 'express';
+import express, { Application, Request, Response } from 'express';
 import dotenv from 'dotenv';
+import routes from './routes';
+import errorHandler from './middleware/errorHandler';
 
-const app = express();
-const port = process.env.PORT || 3000;
 dotenv.config();
 
+const app: Application = express();
+const port = process.env.PORT || 3000;
+
+app.use(express.json());
+
+// Routes
+app.use('/api', routes);
+
 app.get('/', (req: Request, res: Response) => {
-  res.send('Hello World');
-  console.log('Response Sent');
+  res.send('🚀 SiSantri API is running');
 });
+
+// Global error handler
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`APP Running on Port ${port}`);

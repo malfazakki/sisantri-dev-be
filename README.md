@@ -1,4 +1,4 @@
-# Express.js + TypeScript + ESLint + Prettier Starter
+# SiSantri-be — Express.js + TypeScript + ESLint + Prettier Starter
 
 A minimal, batteries-included starter for building an Express.js API with TypeScript, ESLint, and Prettier. Uses ESM, strict TypeScript, and modern tooling for a smooth DX.
 
