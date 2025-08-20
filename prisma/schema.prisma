@@ -17,7 +17,6 @@ model User {
   address  String?
 
   roles       UserRole[]
-  mentorOf    Class[]      @relation("MentorClass")
   attendances Attendance[]
 }
 
@@ -52,9 +51,6 @@ model Class {
 
   divisionId Int
   division   Division @relation(fields: [divisionId], references: [id])
-
-  mentorId Int
-  mentor   User @relation("MentorClass", fields: [mentorId], references: [id])
 
   schedules Schedule[]
 }

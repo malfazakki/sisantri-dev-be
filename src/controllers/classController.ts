@@ -14,13 +14,6 @@ export const getClasses = async (req: Request, res: Response) => {
             name: true,
           },
         },
-        mentor: {
-          select: {
-            uuid: true,
-            fullname: true,
-            email: true,
-          },
-        },
       },
       orderBy: {
         name: 'asc',
@@ -56,13 +49,6 @@ export const getClassById = async (req: Request, res: Response) => {
           select: {
             uuid: true,
             name: true,
-          },
-        },
-        mentor: {
-          select: {
-            uuid: true,
-            fullname: true,
-            email: true,
           },
         },
         schedules: {
@@ -111,23 +97,18 @@ export const getClassById = async (req: Request, res: Response) => {
 // Create new class
 export const createClass = async (req: Request, res: Response) => {
   try {
-    const { name, divisionUuid, mentorUuid } = req.body;
+    const { name, divisionUuid } = req.body;
 
-    if (!name || !divisionUuid || !mentorUuid) {
+    if (!name || !divisionUuid) {
       return res.status(400).json({
         success: false,
-        message: 'Class name, division UUID, and mentor UUID are required',
+        message: 'Class name and division UUID are required',
       });
     }
 
-    // Get division and mentor IDs from UUIDs
+    // Get division ID from UUID
     const division = await prisma.division.findUnique({
       where: { uuid: divisionUuid },
-      select: { id: true },
-    });
-
-    const mentor = await prisma.user.findUnique({
-      where: { uuid: mentorUuid },
       select: { id: true },
     });
 
@@ -138,18 +119,10 @@ export const createClass = async (req: Request, res: Response) => {
       });
     }
 
-    if (!mentor) {
-      return res.status(400).json({
-        success: false,
-        message: 'Mentor not found',
-      });
-    }
-
     const classData = await prisma.class.create({
       data: {
         name,
         divisionId: division.id,
-        mentorId: mentor.id,
       },
       select: {
         uuid: true,
@@ -158,13 +131,6 @@ export const createClass = async (req: Request, res: Response) => {
           select: {
             uuid: true,
             name: true,
-          },
-        },
-        mentor: {
-          select: {
-            uuid: true,
-            fullname: true,
-            email: true,
           },
         },
       },
@@ -189,7 +155,7 @@ export const createClass = async (req: Request, res: Response) => {
 export const updateClass = async (req: Request, res: Response) => {
   try {
     const { uuid } = req.params;
-    const { name, divisionUuid, mentorUuid } = req.body;
+    const { name, divisionUuid } = req.body;
 
     const updateData: any = {};
     if (name) updateData.name = name;
@@ -208,20 +174,6 @@ export const updateClass = async (req: Request, res: Response) => {
       updateData.divisionId = division.id;
     }
 
-    if (mentorUuid) {
-      const mentor = await prisma.user.findUnique({
-        where: { uuid: mentorUuid },
-        select: { id: true },
-      });
-      if (!mentor) {
-        return res.status(400).json({
-          success: false,
-          message: 'Mentor not found',
-        });
-      }
-      updateData.mentorId = mentor.id;
-    }
-
     const classData = await prisma.class.update({
       where: { uuid },
       data: updateData,
@@ -232,13 +184,6 @@ export const updateClass = async (req: Request, res: Response) => {
           select: {
             uuid: true,
             name: true,
-          },
-        },
-        mentor: {
-          select: {
-            uuid: true,
-            fullname: true,
-            email: true,
           },
         },
       },
