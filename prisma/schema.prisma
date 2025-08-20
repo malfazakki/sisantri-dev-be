@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  uuid     String  @unique @default(uuid())
+  fullname String
+  email    String  @unique
+  password String
+  phone    String?
+  address  String?
+
+  roles       UserRole[]
+  mentorOf    Class[]      @relation("MentorClass")
+  attendances Attendance[]
+}
+
+model Role {
+  id    Int        @id @default(autoincrement())
+  uuid  String     @unique @default(uuid())
+  name  String
+  users UserRole[]
+}
+
+model UserRole {
+  userId Int
+  roleId Int
+
+  user User @relation(fields: [userId], references: [id])
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+}
+
+model Division {
+  id      Int     @id @default(autoincrement())
+  uuid    String  @unique @default(uuid())
+  name    String
+  classes Class[]
+}
+
+model Class {
+  id   Int    @id @default(autoincrement())
+  uuid String @unique @default(uuid())
+  name String
+
+  divisionId Int
+  division   Division @relation(fields: [divisionId], references: [id])
+
+  mentorId Int
+  mentor   User @relation("MentorClass", fields: [mentorId], references: [id])
+
+  schedules Schedule[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  name      String
+  startTime DateTime
+  endTime   DateTime
+
+  schedules Schedule[]
+}
+
+model Schedule {
+  id   Int      @id @default(autoincrement())
+  uuid String   @unique @default(uuid())
+  date DateTime
+  note String?
+
+  classId Int
+  class   Class @relation(fields: [classId], references: [id])
+
+  sessionId Int
+  session   Session @relation(fields: [sessionId], references: [id])
+
+  attendances Attendance[]
+}
+
+model AttendanceStatus {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  code      String   @unique // H, I, S, A, P, T
+  name      String // Hadir, Izin, Sakit, Alfa, Piket, Terlambat
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendances Attendance[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  scheduleId Int
+  schedule   Schedule @relation(fields: [scheduleId], references: [id])
+
+  statusId Int
+  status   AttendanceStatus @relation(fields: [statusId], references: [id])
+}
