@@ -65,18 +65,6 @@ export const getUserById = async (req: Request, res: Response) => {
             },
           },
         },
-        mentorOf: {
-          select: {
-            uuid: true,
-            name: true,
-            division: {
-              select: {
-                uuid: true,
-                name: true,
-              },
-            },
-          },
-        },
       },
     });
 
@@ -166,7 +154,7 @@ export const createUser = async (req: Request, res: Response) => {
 export const updateUser = async (req: Request, res: Response) => {
   try {
     const { uuid } = req.params;
-    const { fullname, email, phone, address, roleIds } = req.body;
+    const { fullname, email, phone, address } = req.body;
 
     const updateData: any = {};
     if (fullname) updateData.fullname = fullname;
@@ -217,7 +205,6 @@ export const deleteUser = async (req: Request, res: Response) => {
     const userWithRelations = await prisma.user.findUnique({
       where: { uuid },
       include: {
-        mentorOf: true,
         attendances: true,
         roles: true,
       },
@@ -230,10 +217,10 @@ export const deleteUser = async (req: Request, res: Response) => {
       });
     }
 
-    if (userWithRelations.mentorOf.length > 0 || userWithRelations.attendances.length > 0) {
+    if (userWithRelations.attendances.length > 0) {
       return res.status(400).json({
         success: false,
-        message: 'Cannot delete user with existing relationships',
+        message: 'Cannot delete user with existing attendances',
       });
     }
 

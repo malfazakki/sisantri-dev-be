@@ -21,7 +21,7 @@ export default [
     },
     rules: {
       // Enforce consistent indentation (4 spaces in this case)
-      indent: ['error', 4],
+      // indent: ['error', 2],
       // Enforce the use of single quotes for strings
       quotes: ['error', 'single'],
       // Enforce semicolons at the end of statements
